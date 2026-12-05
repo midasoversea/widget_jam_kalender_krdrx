@@ -34,18 +34,23 @@ public class ClockCalendarWidgetProvider extends AppWidgetProvider {
         if(wd<=0) wd=250;if(hd<=0) hd=150;
         return new int[]{Math.max(1,Math.round(wd*d)),Math.max(1,Math.round(hd*d))};
     }
-    private static void setHands(Context context,RemoteViews views,int width,int height) {
-        int cw=Math.max(1,Math.round(width*.44f));float[] a=ClockWidgetRenderer.currentAngles();
-        views.setImageViewBitmap(R.id.hour_hand,ClockWidgetRenderer.hand(cw,height,.31f,0xFFFFFFFF,.07f,a[0]));
-        views.setImageViewBitmap(R.id.minute_hand,ClockWidgetRenderer.hand(cw,height,.44f,0xFFFFFFFF,.045f,a[1]));
-        views.setImageViewBitmap(R.id.second_hand,ClockWidgetRenderer.hand(cw,height,.49f,0xFFFFC107,.02f,a[2]));
+    private static int dialSize(int width,int height) {
+        int clockColumn=Math.max(1,Math.round(width*.44f));
+        return Math.max(1,Math.min(clockColumn,height));
+    }
+    private static void setHands(RemoteViews views,int dial) {
+        float[] a=ClockWidgetRenderer.currentAngles();
+        views.setImageViewBitmap(R.id.hour_hand,ClockWidgetRenderer.hand(dial,dial,.31f,0xFFFFFFFF,.07f,a[0]));
+        views.setImageViewBitmap(R.id.minute_hand,ClockWidgetRenderer.hand(dial,dial,.44f,0xFFFFFFFF,.045f,a[1]));
+        views.setImageViewBitmap(R.id.second_hand,ClockWidgetRenderer.hand(dial,dial,.49f,0xFFFFC107,.02f,a[2]));
     }
     static void renderWidget(Context context,AppWidgetManager manager,int id) {
-        int[] size=dimensions(context,manager,id);int width=size[0],height=size[1],cw=Math.max(1,Math.round(width*.44f));
+        int[] size=dimensions(context,manager,id);int width=size[0],height=size[1],dial=dialSize(width,height);
+        int clockColumn=Math.max(1,Math.round(width*.44f));
         RemoteViews v=new RemoteViews(context.getPackageName(),R.layout.widget_loading);
-        v.setImageViewBitmap(R.id.clock_face,ClockWidgetRenderer.face(cw,height));
-        v.setImageViewBitmap(R.id.calendar_image,ClockWidgetRenderer.calendar(width-cw,height));
-        setHands(context,v,width,height);
+        v.setImageViewBitmap(R.id.clock_face,ClockWidgetRenderer.face(dial,dial));
+        v.setImageViewBitmap(R.id.calendar_image,ClockWidgetRenderer.calendar(width-clockColumn,height));
+        setHands(v,dial);
         manager.updateAppWidget(id,v);
     }
     static void updateAngles(Context context) {
@@ -53,7 +58,7 @@ public class ClockCalendarWidgetProvider extends AppWidgetProvider {
         for(int id:manager.getAppWidgetIds(new ComponentName(context,ClockCalendarWidgetProvider.class))) {
             int[] size=dimensions(context,manager,id);
             RemoteViews partial=new RemoteViews(context.getPackageName(),R.layout.widget_loading);
-            setHands(context,partial,size[0],size[1]);
+            setHands(partial,dialSize(size[0],size[1]));
             manager.partiallyUpdateAppWidget(id,partial);
         }
     }
