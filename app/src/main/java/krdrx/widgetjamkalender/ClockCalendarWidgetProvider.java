@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
@@ -55,9 +54,9 @@ public class ClockCalendarWidgetProvider extends AppWidgetProvider {
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_loading);
         views.setImageViewBitmap(R.id.clock_face, ClockWidgetRenderer.face(clockWidth, height));
-        views.setImageViewBitmap(R.id.hour_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.52f, 0.31f, 7, 0xFFFFFFFF));
-        views.setImageViewBitmap(R.id.minute_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.52f, 0.44f, 5, 0xFFFFFFFF));
-        views.setImageViewBitmap(R.id.second_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.52f, 0.49f, 2, 0xFFFFC107));
+        views.setImageViewBitmap(R.id.hour_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.31f, 0xFFFFFFFF, 0.07f));
+        views.setImageViewBitmap(R.id.minute_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.44f, 0xFFFFFFFF, 0.045f));
+        views.setImageViewBitmap(R.id.second_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.49f, 0xFFFFC107, 0.02f));
         views.setImageViewBitmap(R.id.calendar_image, ClockWidgetRenderer.calendar(width - clockWidth, height));
         ClockWidgetRenderer.angles(views);
         manager.updateAppWidget(id, views);
@@ -67,7 +66,6 @@ public class ClockCalendarWidgetProvider extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, ClockCalendarWidgetProvider.class));
         if (ids.length == 0) return;
-        android.content.ComponentName provider = new ComponentName(context, ClockCalendarWidgetProvider.class);
         for (int id : ids) {
             RemoteViews partial = new RemoteViews(context.getPackageName(), R.layout.widget_loading);
             ClockWidgetRenderer.angles(partial);
