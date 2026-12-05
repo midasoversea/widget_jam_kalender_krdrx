@@ -56,8 +56,8 @@ public class ClockCalendarWidgetProvider extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_loading);
         views.setImageViewBitmap(R.id.clock_face, ClockWidgetRenderer.face(clockWidth, height));
         views.setImageViewBitmap(R.id.hour_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.52f, 0.31f, 7, 0xFFFFFFFF));
-        views.setImageViewBitmap(R.id.minute_hand, ClockWidgetRenderer.drawHand(clockWidth, height, 0.52f, 0.44f, 5, 0xFFFFFFFF));
-        views.setImageViewBitmap(R.id.second_hand, ClockWidgetRenderer.drawHand(clockWidth, height, 0.52f, 0.49f, 2, 0xFFFFC107));
+        views.setImageViewBitmap(R.id.minute_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.52f, 0.44f, 5, 0xFFFFFFFF));
+        views.setImageViewBitmap(R.id.second_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.52f, 0.49f, 2, 0xFFFFC107));
         views.setImageViewBitmap(R.id.calendar_image, ClockWidgetRenderer.calendar(width - clockWidth, height));
         ClockWidgetRenderer.angles(views);
         manager.updateAppWidget(id, views);
@@ -70,7 +70,7 @@ public class ClockCalendarWidgetProvider extends AppWidgetProvider {
         android.content.ComponentName provider = new ComponentName(context, ClockCalendarWidgetProvider.class);
         for (int id : ids) {
             RemoteViews partial = new RemoteViews(context.getPackageName(), R.layout.widget_loading);
-            ClockWidgetRenderer.applyAngles(partial);
+            ClockWidgetRenderer.angles(partial);
             manager.partiallyUpdateAppWidget(id, partial);
         }
     }
