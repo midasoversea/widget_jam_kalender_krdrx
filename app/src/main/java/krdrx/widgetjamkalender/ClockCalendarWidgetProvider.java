@@ -13,63 +13,48 @@ public class ClockCalendarWidgetProvider extends AppWidgetProvider {
         for (int id : ids) renderWidget(context, manager, id);
         ClockTickService.start(context);
     }
-
-    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
-        renderWidget(context, manager, id);
-    }
-
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) { renderWidget(context, manager, id); }
     @Override public void onEnabled(Context context) { ClockTickService.start(context); }
-
     @Override public void onDisabled(Context context) { ClockTickService.stop(context); }
-
     @Override public void onDeleted(Context context, int[] appWidgetIds) {
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int remaining = manager.getAppWidgetIds(new ComponentName(context, ClockCalendarWidgetProvider.class)).length;
-        if (remaining == 0) ClockTickService.stop(context);
+        AppWidgetManager manager=AppWidgetManager.getInstance(context);
+        if(manager.getAppWidgetIds(new ComponentName(context,ClockCalendarWidgetProvider.class)).length==0) ClockTickService.stop(context);
     }
-
     @Override public void onReceive(Context context, Intent intent) {
-        super.onReceive(context, intent);
-        if (Intent.ACTION_DATE_CHANGED.equals(intent.getAction())
-                || Intent.ACTION_TIME_CHANGED.equals(intent.getAction())
-                || Intent.ACTION_TIMEZONE_CHANGED.equals(intent.getAction())) {
-            updateAll(context);
-        }
+        super.onReceive(context,intent);
+        if(Intent.ACTION_DATE_CHANGED.equals(intent.getAction())||Intent.ACTION_TIME_CHANGED.equals(intent.getAction())||Intent.ACTION_TIMEZONE_CHANGED.equals(intent.getAction())) updateAll(context);
     }
-
     static void updateAll(Context context) {
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int[] ids = manager.getAppWidgetIds(new ComponentName(context, ClockCalendarWidgetProvider.class));
-        for (int id : ids) renderWidget(context, manager, id);
+        AppWidgetManager manager=AppWidgetManager.getInstance(context);
+        for(int id:manager.getAppWidgetIds(new ComponentName(context,ClockCalendarWidgetProvider.class))) renderWidget(context,manager,id);
     }
-
-    static void renderWidget(Context context, AppWidgetManager manager, int id) {
-        Bundle options = manager.getAppWidgetOptions(id);
-        float density = context.getResources().getDisplayMetrics().density;
-        int widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
-        int heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 150);
-        int width = Math.max(1, Math.round(widthDp * density));
-        int height = Math.max(1, Math.round(heightDp * density));
-        int clockWidth = Math.max(1, Math.round(width * 0.44f));
-
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_loading);
-        views.setImageViewBitmap(R.id.clock_face, ClockWidgetRenderer.face(clockWidth, height));
-        views.setImageViewBitmap(R.id.hour_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.31f, 0xFFFFFFFF, 0.07f));
-        views.setImageViewBitmap(R.id.minute_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.44f, 0xFFFFFFFF, 0.045f));
-        views.setImageViewBitmap(R.id.second_hand, ClockWidgetRenderer.hand(clockWidth, height, 0.49f, 0xFFFFC107, 0.02f));
-        views.setImageViewBitmap(R.id.calendar_image, ClockWidgetRenderer.calendar(width - clockWidth, height));
-        ClockWidgetRenderer.angles(views);
-        manager.updateAppWidget(id, views);
+    private static int[] dimensions(Context context,AppWidgetManager manager,int id) {
+        Bundle o=manager.getAppWidgetOptions(id);float d=context.getResources().getDisplayMetrics().density;
+        int wd=o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250),hd=o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150);
+        if(wd<=0) wd=250;if(hd<=0) hd=150;
+        return new int[]{Math.max(1,Math.round(wd*d)),Math.max(1,Math.round(hd*d))};
     }
-
+    private static void setHands(Context context,RemoteViews views,int width,int height) {
+        int cw=Math.max(1,Math.round(width*.44f));float[] a=ClockWidgetRenderer.currentAngles();
+        views.setImageViewBitmap(R.id.hour_hand,ClockWidgetRenderer.hand(cw,height,.31f,0xFFFFFFFF,.07f,a[0]));
+        views.setImageViewBitmap(R.id.minute_hand,ClockWidgetRenderer.hand(cw,height,.44f,0xFFFFFFFF,.045f,a[1]));
+        views.setImageViewBitmap(R.id.second_hand,ClockWidgetRenderer.hand(cw,height,.49f,0xFFFFC107,.02f,a[2]));
+    }
+    static void renderWidget(Context context,AppWidgetManager manager,int id) {
+        int[] size=dimensions(context,manager,id);int width=size[0],height=size[1],cw=Math.max(1,Math.round(width*.44f));
+        RemoteViews v=new RemoteViews(context.getPackageName(),R.layout.widget_loading);
+        v.setImageViewBitmap(R.id.clock_face,ClockWidgetRenderer.face(cw,height));
+        v.setImageViewBitmap(R.id.calendar_image,ClockWidgetRenderer.calendar(width-cw,height));
+        setHands(context,v,width,height);
+        manager.updateAppWidget(id,v);
+    }
     static void updateAngles(Context context) {
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int[] ids = manager.getAppWidgetIds(new ComponentName(context, ClockCalendarWidgetProvider.class));
-        if (ids.length == 0) return;
-        for (int id : ids) {
-            RemoteViews partial = new RemoteViews(context.getPackageName(), R.layout.widget_loading);
-            ClockWidgetRenderer.angles(partial);
-            manager.partiallyUpdateAppWidget(id, partial);
+        AppWidgetManager manager=AppWidgetManager.getInstance(context);
+        for(int id:manager.getAppWidgetIds(new ComponentName(context,ClockCalendarWidgetProvider.class))) {
+            int[] size=dimensions(context,manager,id);
+            RemoteViews partial=new RemoteViews(context.getPackageName(),R.layout.widget_loading);
+            setHands(context,partial,size[0],size[1]);
+            manager.partiallyUpdateAppWidget(id,partial);
         }
     }
 }
